@@ -2,9 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>لوحة تحكم المطعم | lahrach</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="claude:search" content="Arabic right-to-left restaurant management dashboard for incoming orders, menu and prices, and customers. Includes a sales summary with date filters, order printing, WhatsApp messages and a password login. Warm ivory, wine and gold design." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
   <style>
     :root{--gold:#c9a24b;--gold-l:#e8cd8a;--gold-d:#9a7424;--wine:#5b1a24;--wine-d:#3a0f16;--ink:#1c1412;--cream:#faf5ec;--line:#eadfc8;}
@@ -151,9 +152,79 @@
     .cphone{font-weight:700;letter-spacing:.03em;}
     .cmini{margin-right:auto;width:26px;height:26px;border-radius:8px;background:#f4ecd9;color:var(--wine);font-size:.85rem;line-height:1;}
     .cmini:hover{background:#ecdfc3;}
+
+    /* ===== Login / toasts / panel / forms ===== */
+    body.locked>aside,body.locked>main{display:none!important;}
+    .login-card{width:min(92vw,380px);background:#241519;border:1px solid rgba(201,162,75,.4);border-radius:22px;padding:28px 24px;box-shadow:0 30px 60px -30px #000;}
+    .login-input{width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(201,162,75,.4);background:#160d10;color:#fff;padding:0 14px;font-size:16px;text-align:center;}
+    .login-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,75,.25);}
+    #toast-stack{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:90;pointer-events:none;padding:0 12px;}
+    .toast{pointer-events:auto;width:min(94vw,460px);display:flex;align-items:center;gap:12px;background:#1b1214;color:#fff;border-radius:16px;padding:12px 14px;border:1px solid rgba(201,162,75,.35);box-shadow:0 18px 40px -18px rgba(0,0,0,.7);animation:pop .35s ease;transition:opacity .25s,transform .25s;}
+    .toast.out{opacity:0;transform:translateY(-10px);}
+    .toast.order{border-color:var(--gold);border-right:5px solid var(--gold);}
+    .toast.err{border-color:#e07a7a;}
+    .toast .t-ico{font-size:1.5rem;}.toast.order .t-ico{animation:ring 1s ease 3;}
+    @keyframes ring{0%,100%{transform:rotate(0);}20%{transform:rotate(-18deg);}40%{transform:rotate(16deg);}60%{transform:rotate(-10deg);}80%{transform:rotate(8deg);}}
+    .toast .t-body{flex:1;min-width:0;display:flex;flex-direction:column;}.toast .t-body b{font-size:.9rem;}
+    .toast .t-body span{font-size:.75rem;color:#cdbfa6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .toast .t-act{background:var(--gold);color:#1b1214;font-weight:800;font-size:.75rem;border-radius:10px;padding:.5rem .9rem;min-height:36px;}
+    .toast .t-x{color:#9c8f7a;font-size:.9rem;padding:6px;}
+    .icon-btn{width:42px;height:42px;border-radius:12px;background:#f4ecd9;font-size:1.1rem;}
+    .kpi{background:#fbf6ea;border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
+    .kpi p{font-size:.72rem;color:#8a7d6b;font-weight:700;}
+    .kpi b{font-family:'Amiri',serif;font-size:2rem;line-height:1.1;color:var(--wine);}.kpi em{font-style:normal;font-size:.75rem;color:#8a7d6b;}
+    .kpi small{display:block;font-size:.68rem;color:#8a7d6b;min-height:14px;}
+    .kpi ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.8rem;}
+    .kpi li{display:flex;justify-content:space-between;gap:8px;}.kpi li b{font-family:'Cairo',sans-serif;font-size:.8rem;color:var(--gold-d);}.kpi li.muted{color:#8a7d6b;}
+    .dinput,.fld input,.fld select,.fld textarea{border:1px solid var(--line);background:#fffdf8;border-radius:10px;padding:.55rem .75rem;font-size:.85rem;width:100%;}
+    .dinput{width:auto;}
+    .fld{display:flex;flex-direction:column;gap:4px;font-size:.75rem;font-weight:700;color:#6b5b4b;}
+    .fld input:focus,.fld select:focus,.fld textarea:focus,.dinput:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,75,.25);}
+    #add-dish summary{list-style:none;}#add-dish summary::-webkit-details-marker{display:none;}
+
+    /* ===== Mobile ===== */
+    @media (max-width:767px){
+      html{-webkit-tap-highlight-color:transparent;}
+      body main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+      body aside{position:fixed!important;bottom:0;left:0;right:0;top:auto!important;height:auto!important;z-index:45;flex-direction:row!important;border-top:1px solid rgba(201,162,75,.35);border-left:0!important;padding-bottom:env(safe-area-inset-bottom,0px);}
+      body aside>div:first-child{width:100%;}
+      body aside>div:first-child>div:first-child{display:none;}
+      body aside>div:last-child{display:none;}
+      body aside nav{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px!important;}
+      body aside nav button{flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:.4rem .2rem!important;font-size:.68rem;text-align:center;position:relative;}
+      body aside nav button span:first-child{white-space:normal;line-height:1.25;}
+      body aside nav button span+span{position:absolute;top:3px;left:10px;}
+      body header.bg-white{padding:10px 14px!important;}
+      body header h2{font-size:1.25rem!important;}
+      body header p{display:none;}
+      body main>div.p-6{padding:14px!important;}
+      .hero{padding:16px 18px!important;}.hero h3{font-size:1.2rem!important;}
+      .aq-btn{width:100%;min-height:46px;}
+      body main button,body main a.flex-1,body main .ocard-actions>*{min-height:44px;}
+      .ocard-actions>*{flex:1 1 44%;display:flex;align-items:center;justify-content:center;font-size:.8rem!important;}
+      .pill{min-height:40px;display:inline-flex;align-items:center;white-space:nowrap;}
+      #order-tools>div:first-child,#customer-tools>div:first-child{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:2px;}
+      #order-search,.order-search-like{width:100%;min-width:0;font-size:16px;min-height:44px;}
+      input,select,textarea{font-size:16px!important;}
+      input[data-price-for]{width:96px!important;height:44px;}
+      #menu-grid .flex.items-center.justify-between{flex-wrap:wrap;gap:10px;}
+      #menu-grid .flex.gap-1\.5{width:100%;}#menu-grid .flex.gap-1\.5>button{flex:1;}
+      .kpi b{font-size:1.7rem;}
+      .toast{padding:12px;}
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row locked">
+  <div id="login" class="fixed inset-0 z-[100] flex items-center justify-center p-5" style="background:#1b1214">
+    <div class="login-card">
+      <div class="brand-name" style="font-size:2.6rem!important;text-align:center;line-height:1.2">lahrach</div>
+      <p class="text-center text-sm" style="color:#cdbfa6;margin:4px 0 18px">لوحة تحكم المطعم — تسجيل الدخول</p>
+      <input id="login-pass" type="password" autocomplete="current-password" placeholder="كلمة المرور" class="login-input" />
+      <button id="login-btn" class="aq-btn" style="width:100%;margin-top:12px;min-height:46px">دخول</button>
+      <p id="login-err" class="text-xs text-center" style="color:#f0a3a3;min-height:18px;margin-top:10px" role="alert"></p>
+    </div>
+  </div>
+  <div id="toast-stack" aria-live="polite"></div>
 
   <aside class="bg-slate-900 text-white w-full md:w-64 flex-shrink-0 flex flex-col justify-between shadow-xl md:h-screen md:sticky md:top-0">
     <div>
@@ -183,6 +254,7 @@
         <span id="connection-status" class="text-slate-300">جاري الاتصال...</span>
       </div>
       <button id="btn-audio" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-lg font-semibold transition">🔔 تفعيل صوت الإشعارات</button>
+      <button id="btn-logout" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-lg font-semibold transition">🔒 تسجيل الخروج</button>
     </div>
   </aside>
 
@@ -192,19 +264,8 @@
         <h2 id="page-title" class="text-xl font-extrabold text-slate-800">الطلبات الواردة</h2>
         <p class="text-xs text-slate-500">تحديث تلقائي كل 10 ثوانٍ</p>
       </div>
-      <button id="btn-refresh" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">↻ تحديث الآن</button>
+      <div class="flex items-center gap-2"><button id="btn-audio-m" class="md:hidden icon-btn" aria-label="تفعيل الصوت">🔔</button><button id="btn-logout-m" class="md:hidden icon-btn" aria-label="تسجيل الخروج">🔒</button><button id="btn-refresh" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">↻ <span class="hidden sm:inline">تحديث الآن</span></button></div>
     </header>
-
-    <div id="notification-banner" role="alert" aria-live="polite" class="hidden mx-6 mt-4 text-white p-4 rounded-2xl shadow-lg flex justify-between items-center">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">🔔</span>
-        <div>
-          <p class="font-bold text-sm" id="notif-title"></p>
-          <p class="text-xs opacity-90" id="notif-body"></p>
-        </div>
-      </div>
-      <button id="btn-hide-notif" class="text-xs bg-black/20 px-3 py-1 rounded-lg">إخفاء</button>
-    </div>
 
     <div class="hero" id="action-queue" role="region" aria-label="الإجراء التالي">
       <div>
@@ -215,6 +276,27 @@
     </div>
 
     <div class="p-6 space-y-6">
+      <div id="sales-panel" class="bg-white p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-display" style="font-size:1.3rem;color:var(--wine)">ملخص المبيعات</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <button class="pill on" data-range="today">اليوم</button>
+            <button class="pill" data-range="week">هذا الأسبوع</button>
+            <button class="pill" data-range="custom">بين تاريخين</button>
+          </div>
+        </div>
+        <div id="sp-custom" class="hidden flex flex-wrap items-center gap-3 text-xs font-bold">
+          <label>من <input id="sp-from" type="date" class="dinput" /></label>
+          <label>إلى <input id="sp-to" type="date" class="dinput" /></label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="kpi"><p>إجمالي المبيعات (المكتملة)</p><div><b id="kpi-sales">0</b><em> درهم</em></div><small id="kpi-sales-sub"></small></div>
+          <div class="kpi"><p>الطلبات المكتملة</p><div><b id="kpi-done">0</b></div><small id="kpi-done-sub"></small></div>
+          <div class="kpi"><p>الأطباق الأكثر طلباً</p><ol id="kpi-top"></ol></div>
+        </div>
+        <p id="sp-note" class="text-[11px]" style="color:#8a7d6b"></p>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <span class="stat-ico">🛎️</span><p class="text-xs text-slate-500 font-semibold">طلبات جديدة</p>
@@ -243,6 +325,17 @@
       <section id="section-orders" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></section>
 
       <div id="section-menu" class="hidden space-y-4">
+        <details id="add-dish" class="bg-white p-4">
+          <summary class="font-bold cursor-pointer" style="color:var(--wine)">➕ إضافة طبق جديد</summary>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            <label class="fld">اسم الطبق<input id="nd-name" type="text" maxlength="80" /></label>
+            <label class="fld">الفئة<input id="nd-cat" type="text" list="nd-cats" maxlength="40" /><datalist id="nd-cats"></datalist></label>
+            <label class="fld">السعر (درهم)<input id="nd-price" type="number" min="0" step="any" inputmode="decimal" /></label>
+            <label class="fld">الحالة<select id="nd-status"><option>متوفر</option><option>غير متوفر</option></select></label>
+            <label class="fld sm:col-span-2">الوصف<textarea id="nd-desc" rows="2" maxlength="200"></textarea></label>
+          </div>
+          <button id="nd-save" class="aq-btn" style="margin-top:14px;min-height:44px">حفظ الطبق في المنيو</button>
+        </details>
         <div id="category-filters" class="flex flex-wrap gap-2"></div>
         <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
@@ -265,7 +358,8 @@
       getOrders:   'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-orders1',
       getMenu:     'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-menu1',
       updateOrder: 'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-update-order1',
-      updateMenu:  'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-update-menu1'
+      updateMenu:  'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-update-menu1',
+      appendRow:   'https://lahrachn8n.lahrachn8n.cfd/webhook/44fb17a8-8a33-415f-8307-944d67eb83b1'
     };
     // =================================
 
@@ -277,6 +371,63 @@
     var priceDrafts = {};              // الأسعار قيد الكتابة لا تضيع عند التحديث
     var audioCtx = null, notifTimer = null;
     var $ = function (id) { return document.getElementById(id); };
+
+    // ===== إعدادات (لا علاقة لها بكائن API) =====
+    var CONFIG = {
+      restaurantName: 'lahrach',
+      // SHA-256 لكلمة المرور. الافتراضية: ChangeMe2027  ← غيّرها! (انظر الشرح: sha256Hex('كلمتك').then(console.log))
+      passwordHash: 'c235ad4fe87763693e55f19f92db6ec6a11acf8d6fffa0ea0a45d7e1e8ae477f',
+      sessionHours: 12,
+      wa: {
+        'new': 'مرحباً {name}، تم استلام طلبك في {restaurant} وهو الآن قيد التحضير 🍽️',
+        contacted: 'مرحباً {name}، طلبك جاهز وفي الطريق إليك 🛵',
+        done: 'شكراً لك {name} على ثقتك في {restaurant}! نتمنى أن يكون الطلب قد نال إعجابك 🌟'
+      }
+    };
+    var authed = false, started = false, spRange = 'today', baseTitle = document.title;
+
+    function fmt(x) { return (Math.round(x * 100) / 100).toLocaleString('en-US'); }
+    function arDigits(str) { return String(str || '').replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; }); }
+    function statusKind(st) { return st.indexOf('التوصيل') !== -1 ? 'done' : st.indexOf('الاتصال') !== -1 ? 'contacted' : 'new'; }
+    function waLink(d) {
+      var msg = (CONFIG.wa[statusKind(d.status)] || CONFIG.wa['new']).replace('{name}', d.name).replace('{restaurant}', CONFIG.restaurantName);
+      return 'https://wa.me/' + d.wa + '?text=' + encodeURIComponent(msg);
+    }
+    function parseDate(str) {
+      if (!str) return null;
+      str = arDigits(str).trim();
+      var m = str.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();   // يوم/شهر/سنة
+      var t = Date.parse(str); return isNaN(t) ? null : t;
+    }
+    function parseItems(str) {
+      var out = [];
+      arDigits(str).split(/[,،;\n|+]+|\sو\s/).forEach(function (part) {
+        part = part.trim(); if (!part) return;
+        var q = 1, name = part, m;
+        if ((m = part.match(/^(\d+)\s*[x×*]?\s*(.+)$/i))) { q = +m[1]; name = m[2]; }
+        else if ((m = part.match(/^(.+?)\s*[x×*]\s*(\d+)$/i))) { name = m[1]; q = +m[2]; }
+        name = name.replace(/[()\[\]:]+/g, ' ').trim();
+        if (name) out.push({ name: name, qty: q || 1 });
+      });
+      return out;
+    }
+    function menuPrice(name) {
+      var k = normalizeKey(name), best = null; if (!k) return null;
+      for (var i = 0; i < menu.length; i++) {
+        var m = getMenuData(menu[i]), mk = normalizeKey(m.item);
+        if (!mk || m.priceNum === '') continue;
+        if (mk === k) return parseFloat(m.priceNum);
+        if (k.length >= 3 && mk.length >= 3 && (mk.indexOf(k) !== -1 || k.indexOf(mk) !== -1)) best = parseFloat(m.priceNum);
+      }
+      return best;
+    }
+    function orderTotal(d) {
+      if (d.totalNum !== null) return { v: d.totalNum, est: false };
+      var sum = 0, hit = false;
+      parseItems(d.items).forEach(function (it) { var p = menuPrice(it.name); if (p != null && isFinite(p)) { sum += p * it.qty; hit = true; } });
+      return hit ? { v: sum, est: true } : null;
+    }
 
     /* ---------- أدوات مساعدة ---------- */
     function esc(s) {
@@ -327,6 +478,8 @@
         status: String(getField(o, ['الحالة','حالة','status','statue','statuie']) || 'جديد').trim(),
         row: o && o.row_number !== undefined ? o.row_number : ''
       };
+      var tr = arDigits(getField(o, ['المبلغ','المبلغ الإجمالي','الإجمالي','المجموع','total','amount','price','الثمن'])).replace(/[^0-9.]/g, '');
+      d.totalNum = (tr !== '' && isFinite(parseFloat(tr))) ? parseFloat(tr) : null;
       d.key = d.row !== '' ? 'r' + d.row : phone + '|' + time + '|' + d.items;
       return d;
     }
@@ -362,13 +515,13 @@
     var ORDER_STATUS_KEYS = ['الحاله','حاله','status','statue','statuie'];
 
     /* ---------- الصوت والإشعارات ---------- */
-    function enableAudio() {
+    function enableAudio(silent) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       $('btn-audio').textContent = '🔔 الصوت مفعّل';
-      playBell();
+      if (silent !== true) playBell();
     }
 
     function playBell() {
@@ -383,16 +536,45 @@
       osc.start(t); osc.stop(t + 0.4);
     }
 
-    function showNotification(title, body, isError) {
-      var b = $('notification-banner');
-      b.className = 'mx-6 mt-4 ' + (isError ? 'bg-red-600' : 'bg-emerald-600') + ' text-white p-4 rounded-2xl shadow-lg flex justify-between items-center';
-      $('notif-title').textContent = title;
-      $('notif-body').textContent = body;
-      if (!isError) playBell();
-      clearTimeout(notifTimer);
-      notifTimer = setTimeout(hideNotification, isError ? 8000 : 5000);
+    function toast(o) {
+      var st = $('toast-stack'); while (st.children.length >= 3) st.firstChild.remove();
+      var el = document.createElement('div'); el.className = 'toast ' + (o.kind || 'ok'); el.setAttribute('role', 'status');
+      el.innerHTML = '<div class="t-ico">' + (o.icon || '🔔') + '</div><div class="t-body"><b>' + esc(o.title) + '</b><span>' + esc(o.body || '') + '</span></div>'
+        + (o.action ? '<button class="t-act">' + esc(o.action) + '</button>' : '') + '<button class="t-x" aria-label="إغلاق">✕</button>';
+      var close = function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 250); };
+      el.querySelector('.t-x').onclick = close;
+      if (o.action) el.querySelector('.t-act').onclick = function () { if (o.onAction) o.onAction(); close(); };
+      st.appendChild(el); setTimeout(close, o.ttl || 5000);
     }
-    function hideNotification() { $('notification-banner').classList.add('hidden'); }
+    function showNotification(title, body, isError) {
+      toast({ title: title, body: body, kind: isError ? 'err' : 'ok', icon: isError ? '⚠️' : '✅', ttl: isError ? 8000 : 4500 });
+      if (!isError) playBell();
+    }
+    function playNewOrder() {   // نغمة مميزة: ثلاث نغمات صاعدة تتكرر مرتين
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      var t0 = audioCtx.currentTime;
+      [[659, 0], [880, .16], [1175, .32], [659, .8], [880, .96], [1175, 1.12]].forEach(function (n) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = t0 + n[1];
+        o.type = 'triangle'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.34);
+      });
+    }
+    function onNewOrders(fresh) {
+      var l = getOrderData(fresh[fresh.length - 1]);
+      toast({
+        title: fresh.length > 1 ? 'وصلت ' + fresh.length + ' طلبات جديدة' : 'طلب جديد من: ' + l.name,
+        body: l.items || l.address, kind: 'order', icon: '🛎️', action: 'عرض', ttl: 15000,
+        onAction: function () {
+          orderFilter = 'new';
+          document.querySelectorAll('[data-filter]').forEach(function (b) { b.classList.toggle('on', b.dataset.filter === 'new'); });
+          switchTab('orders'); renderOrders(); window.scrollTo(0, 0);
+        }
+      });
+      playNewOrder();
+      try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
+      if (document.hidden) document.title = '🔔 طلب جديد | ' + CONFIG.restaurantName;
+    }
 
     /* ---------- الحركة ---------- */
     function playEnter(id) {
@@ -471,6 +653,7 @@
       countTo($('stat-total'), orders.length);
       countTo($('stat-menu'), avail);
       countTo($('badge-customers'), getUniqueCustomers().length);
+      renderSalesPanel();
     }
 
     function renderOrders() {
@@ -505,8 +688,9 @@
           + '<div class="bg-slate-50 p-3 rounded-xl text-sm font-semibold text-slate-700 mb-3 whitespace-pre-line">' + esc(d.items || 'لم يتم تحديد الأصناف') + '</div>'
           + '<div class="flex flex-wrap gap-3 text-xs text-slate-600"><span>📍 ' + esc(d.address) + '</span>'
           + '<span dir="ltr">📞 ' + esc(d.rawPhone || 'لا يوجد رقم') + '</span><span>💳 ' + esc(d.payment) + '</span></div></div>'
-          + '<div class="flex gap-2 pt-2 border-t border-slate-100">';
-        if (d.wa) html += '<a href="https://wa.me/' + esc(d.wa) + '" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 rounded-xl text-xs font-bold transition">💬 واتساب الزبون</a>';
+          + '<div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 ocard-actions">';
+        if (d.wa) html += '<a href="' + esc(waLink(d)) + '" target="_blank" rel="noopener noreferrer" class="text-center bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 rounded-xl text-xs font-bold transition">💬 تواصل عبر واتساب</a>';
+        html += '<button data-action="print" data-key="' + esc(d.key) + '" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 px-3 rounded-xl text-xs font-bold transition">🖨️ طباعة</button>';
         if (!done) html += '<button data-action="order-status" data-key="' + esc(d.key) + '" data-status="' + esc(next) + '" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-2.5 rounded-xl text-xs font-bold transition">' + label + '</button>';
         html += '</div></div>';
       });
@@ -517,6 +701,7 @@
       var parsed = menu.map(getMenuData), cats = ['الكل'], seen = {};
       parsed.forEach(function (p) { if (p.categori && !seen[p.categori]) { seen[p.categori] = 1; cats.push(p.categori); } });
       if (cats.indexOf(activeCategory) === -1) activeCategory = 'الكل';
+      $('nd-cats').innerHTML = cats.filter(function (c) { return c !== 'الكل'; }).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('');
 
       $('category-filters').innerHTML = cats.map(function (cat) {
         var cls = cat === activeCategory ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100';
@@ -621,7 +806,7 @@
     }
 
     async function fetchLiveData(manual) {
-      if (inFlight || (pendingWrites > 0 && !manual)) return;
+      if (!authed || inFlight || (pendingWrites > 0 && !manual)) return;
       inFlight = true;
       try {
         var r = await Promise.all([fetchJson(API.getOrders), fetchJson(API.getMenu)]);
@@ -632,10 +817,7 @@
           var keys = r[0].map(function (o) { return getOrderData(o).key; });
           if (seenOrderKeys) {
             var fresh = r[0].filter(function (o, i) { return !seenOrderKeys[keys[i]]; });
-            if (fresh.length) {
-              var l = getOrderData(fresh[fresh.length - 1]);
-              showNotification(fresh.length > 1 ? 'وصلت ' + fresh.length + ' طلبات جديدة' : 'وصل طلب جديد من: ' + l.name, l.items, false);
-            }
+            if (fresh.length) onNewOrders(fresh);
           }
           seenOrderKeys = {};
           keys.forEach(function (k) { seenOrderKeys[k] = true; });
@@ -698,10 +880,130 @@
       else { m.statuie = oldS; m.statue = oldT; renderMenu(); renderStats(); }
     }
 
+    /* ---------- لوحة المبيعات ---------- */
+    function dayStart(str) { var p = str.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    function rangeBounds() {
+      var n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
+      if (spRange === 'today') return [new Date(y, m, d).getTime(), new Date(y, m, d + 1).getTime()];
+      if (spRange === 'week') { var dow = (n.getDay() + 6) % 7; return [new Date(y, m, d - dow).getTime(), new Date(y, m, d - dow + 7).getTime()]; }
+      var f = $('sp-from').value, t = $('sp-to').value, e;
+      if (t) { e = dayStart(t); e = new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1).getTime(); }
+      return [f ? dayStart(f).getTime() : -Infinity, t ? e : Infinity];
+    }
+    function renderSalesPanel() {
+      var b = rangeBounds(), sales = 0, pending = 0, done = 0, cnt = 0, noDate = 0, est = false, dishes = {};
+      orders.forEach(function (o) {
+        var d = getOrderData(o), ts = parseDate(d.time);
+        if (ts === null) { noDate++; return; }
+        if (ts < b[0] || ts >= b[1]) return;
+        cnt++;
+        var isDone = d.status.indexOf('التوصيل') !== -1, t = orderTotal(d);
+        if (isDone) { done++; if (t) { sales += t.v; if (t.est) est = true; } } else if (t) pending += t.v;
+        parseItems(d.items).forEach(function (it) {
+          var k = normalizeKey(it.name); if (!dishes[k]) dishes[k] = { name: it.name, qty: 0 };
+          dishes[k].qty += it.qty;
+        });
+      });
+      countTo($('kpi-sales'), Math.round(sales));
+      $('kpi-sales-sub').textContent = (est ? 'يتضمن مبالغ تقديرية · ' : '') + (pending ? '+ ' + fmt(pending) + ' درهم قيد المعالجة' : '');
+      countTo($('kpi-done'), done);
+      $('kpi-done-sub').textContent = 'من أصل ' + cnt + ' طلب في الفترة';
+      var top = Object.keys(dishes).map(function (k) { return dishes[k]; }).sort(function (x, y) { return y.qty - x.qty; }).slice(0, 3);
+      $('kpi-top').innerHTML = top.length ? top.map(function (t, i) { return '<li><span>' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(t.name) + '</span><b>×' + t.qty + '</b></li>'; }).join('') : '<li class="muted">لا توجد بيانات</li>';
+      var note = [];
+      if (noDate) note.push(noDate + ' طلب بدون تاريخ مقروء لم يُحتسب (التنسيق المدعوم: يوم/شهر/سنة أو ISO).');
+      if (done && !sales) note.push('لم يُعثر على مبالغ: أضف عمود «المبلغ» في شيت الطلبات أو طابق أسماء الأطباق مع المنيو.');
+      $('sp-note').textContent = note.join(' ');
+    }
+
+    /* ---------- الطباعة ---------- */
+    function printOrder(key) {
+      var o = findOrder(key); if (!o) return;
+      var d = getOrderData(o), tot = orderTotal(d), items = parseItems(d.items);
+      var rows = items.map(function (it) {
+        var p = menuPrice(it.name);
+        return '<tr><td>' + it.qty + '×</td><td>' + esc(it.name) + '</td><td class="pr">' + (p != null && isFinite(p) ? fmt(p * it.qty) : '') + '</td></tr>';
+      }).join('') || '<tr><td colspan="3">' + esc(d.items || '—') + '</td></tr>';
+      var css = '@page{size:80mm auto;margin:3mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#000;font-size:13px}'
+        + '.bar{display:flex;gap:6px;padding:8px;background:#eee;position:sticky;top:0}.bar button{flex:1;padding:10px;font-size:14px}'
+        + '.slip{width:76mm;max-width:100%;margin:0 auto;padding:6px}h1{text-align:center;margin:4px 0;font-size:22px}.c{text-align:center;margin:2px 0}'
+        + 'hr{border:0;border-top:1px dashed #000;margin:8px 0}p{margin:3px 0}table{width:100%;border-collapse:collapse}td{padding:3px 0;vertical-align:top}'
+        + '.pr{text-align:left;white-space:nowrap}.tot{display:flex;justify-content:space-between;font-weight:700;font-size:16px}'
+        + '.invoice .kit{display:none}.kitchen .inv{display:none}.kitchen td{font-size:18px;font-weight:700}.kitchen .inv-only,.kitchen .pr{display:none}'
+        + '@media print{.bar{display:none}}';
+      var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(CONFIG.restaurantName) + '</title><style>' + css + '</style></head><body class="invoice">'
+        + '<div class="bar"><button data-m="invoice">فاتورة</button><button data-m="kitchen">وصل مطبخ</button><button id="pr">🖨️ طباعة</button></div>'
+        + '<div class="slip"><h1>' + esc(CONFIG.restaurantName) + '</h1><p class="c"><b class="inv">فاتورة طلب</b><b class="kit">وصل المطبخ</b></p><p class="c">' + esc(new Date().toLocaleString('en-GB')) + '</p><hr>'
+        + '<p><b>الزبون:</b> ' + esc(d.name) + '</p>'
+        + '<div class="inv-only"><p><b>الهاتف:</b> <span dir="ltr">' + esc(d.rawPhone || '—') + '</span></p><p><b>العنوان:</b> ' + esc(d.address) + '</p></div>'
+        + '<p><b>وقت الطلب:</b> ' + esc(d.time || '—') + '</p><hr><table>' + rows + '</table><hr>'
+        + '<div class="inv-only"><div class="tot"><span>المجموع</span><span>' + (tot ? fmt(tot.v) + ' درهم' : '—') + '</span></div>'
+        + (tot && tot.est ? '<p class="c" style="font-size:11px">* المبلغ محسوب من أسعار المنيو</p>' : '')
+        + '<p><b>الدفع:</b> ' + esc(d.payment) + '</p><hr><p class="c">شكراً لزيارتكم ❤</p></div></div>'
+        + '<script>document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){document.body.className=b.dataset.m;};});document.getElementById("pr").onclick=function(){window.print();};<\/script></body></html>';
+      var w = window.open('', '_blank', 'width=420,height=720');
+      if (!w) { showNotification('تعذر فتح نافذة الطباعة', 'اسمح بالنوافذ المنبثقة لهذا الموقع', true); return; }
+      w.document.open(); w.document.write(html); w.document.close();
+    }
+
+    /* ---------- إضافة طبق جديد ---------- */
+    async function addDish() {
+      var name = $('nd-name').value.trim(), cat = $('nd-cat').value.trim() || 'عام', pr = parseFloat($('nd-price').value),
+          desc = $('nd-desc').value.trim(), st = $('nd-status').value;
+      if (!name) { showNotification('اسم الطبق مطلوب', 'أدخل اسم الطبق أولاً', true); return; }
+      if (!isFinite(pr) || pr < 0) { showNotification('سعر غير صالح', 'أدخل رقماً صحيحاً أكبر أو يساوي 0', true); return; }
+      if (findMenu(name)) { showNotification('الطبق موجود', 'يوجد طبق بنفس الاسم، عدّل سعره من القائمة', true); return; }
+      var price = pr + ' درهم', row = { item: name, categori: cat, price: price, description: desc, statuie: st, statue: st };
+      var btn = $('nd-save'); btn.disabled = true;
+      menu.push(row); renderMenu(); renderStats();
+      var ok = await sendToWebhook(API.appendRow, { item: name, categori: cat, category: cat, price: price, description: desc, statuie: st, statue: st, action: 'add' });
+      btn.disabled = false;
+      if (ok) {
+        showNotification('تمت إضافة الطبق', name + ' ← ' + price, false);
+        ['nd-name', 'nd-cat', 'nd-price', 'nd-desc'].forEach(function (id) { $(id).value = ''; });
+      } else { menu.splice(menu.indexOf(row), 1); renderMenu(); renderStats(); }
+    }
+
+    /* ---------- تسجيل الدخول ---------- */
+    function sha256Hex(txt) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (b) {
+        return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+      });
+    }
+    function checkSession() {
+      try { var x = JSON.parse(localStorage.getItem('lh_auth') || 'null'); return !!(x && x.h === CONFIG.passwordHash && x.exp > Date.now()); } catch (e) { return false; }
+    }
+    function unlock() {
+      authed = true; document.body.classList.remove('locked'); $('login').classList.add('hidden'); startApp();
+    }
+    async function tryLogin() {
+      var err = $('login-err'), lock = +localStorage.getItem('lh_lock') || 0;
+      if (Date.now() < lock) { err.textContent = 'محاولات كثيرة، انتظر ' + Math.ceil((lock - Date.now()) / 1000) + ' ثانية'; return; }
+      if (!(window.crypto && crypto.subtle)) { err.textContent = 'افتح الصفحة عبر HTTPS (GitHub Pages) ليعمل تسجيل الدخول'; return; }
+      var h = await sha256Hex($('login-pass').value);
+      if (h === CONFIG.passwordHash) {
+        localStorage.setItem('lh_fail', 0);
+        localStorage.setItem('lh_auth', JSON.stringify({ h: h, exp: Date.now() + CONFIG.sessionHours * 3600e3 }));
+        $('login-pass').value = ''; err.textContent = ''; enableAudio(true); unlock();
+      } else {
+        var f = (+localStorage.getItem('lh_fail') || 0) + 1; localStorage.setItem('lh_fail', f);
+        if (f >= 5) { localStorage.setItem('lh_lock', Date.now() + 60000); localStorage.setItem('lh_fail', 0); err.textContent = 'تم تعليق المحاولات لمدة دقيقة'; }
+        else err.textContent = 'كلمة المرور غير صحيحة';
+        $('login-pass').select();
+      }
+    }
+    function logout() { localStorage.removeItem('lh_auth'); location.reload(); }
+
     /* ---------- الأحداث (بدون onclick داخل النصوص) ---------- */
     document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-action],[data-tab],[data-filter],[data-sort]');
+      var t = e.target.closest('[data-action],[data-tab],[data-filter],[data-sort],[data-range]');
       if (!t) return;
+      if (t.dataset.range) {
+        spRange = t.dataset.range;
+        document.querySelectorAll('[data-range]').forEach(function (b) { b.classList.toggle('on', b === t); });
+        $('sp-custom').classList.toggle('hidden', spRange !== 'custom');
+        renderSalesPanel(); return;
+      }
       if (t.dataset.sort) {
         custSort = t.dataset.sort;
         document.querySelectorAll('[data-sort]').forEach(function (b) { b.classList.toggle('on', b === t); });
@@ -718,6 +1020,7 @@
       else if (a === 'category') { activeCategory = t.dataset.cat; renderMenu(); playEnter('menu-grid'); }
       else if (a === 'aq') actionQueue();
       else if (a === 'copy') copyPhone(t.dataset.phone);
+      else if (a === 'print') printOrder(t.dataset.key);
       else if (a === 'toggle') toggleDish(t.dataset.item);
       else if (a === 'save-price') savePrice(t.dataset.item);
     });
@@ -732,11 +1035,22 @@
     $('customer-search').addEventListener('input', function (e) { custQuery = e.target.value.trim().toLowerCase(); renderCustomers(); });
     $('order-search').addEventListener('input', function (e) { orderQuery = e.target.value.trim().toLowerCase(); renderOrders(); });
     $('btn-refresh').addEventListener('click', function () { fetchLiveData(true); });
-    $('btn-hide-notif').addEventListener('click', hideNotification);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) fetchLiveData(false); });
-
-    fetchLiveData(false);
-    setInterval(function () { fetchLiveData(false); }, POLL_MS);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { document.title = baseTitle; fetchLiveData(false); } });
+    function startApp() {
+      if (started) return; started = true;
+      fetchLiveData(false);
+      setInterval(function () { fetchLiveData(false); }, POLL_MS);
+    }
+    $('login-btn').addEventListener('click', tryLogin);
+    $('login-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
+    $('btn-logout').addEventListener('click', logout);
+    $('btn-logout-m').addEventListener('click', logout);
+    $('btn-audio-m').addEventListener('click', enableAudio);
+    $('nd-save').addEventListener('click', addDish);
+    ['sp-from', 'sp-to'].forEach(function (id) { $(id).addEventListener('change', renderSalesPanel); });
+    document.addEventListener('click', function () { enableAudio(true); }, { once: true });   // أول لمسة تفعّل الصوت
+    if (checkSession()) { unlock(); toast({ title: 'مرحباً بعودتك', body: 'المس الشاشة مرة واحدة لتفعيل صوت الإشعارات', icon: '🔔', ttl: 5000 }); }
+    else $('login-pass').focus();
   </script>
 </body>
 </html>
