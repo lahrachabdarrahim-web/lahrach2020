@@ -791,7 +791,7 @@
           switchTab('orders'); renderOrders(); window.scrollTo(0, 0);
         }
       });
-      playNewOrder();
+      playOrderBell();
       try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
       if (document.hidden) document.title = '● طلب جديد | ' + CONFIG.restaurantName;
     }
@@ -1142,7 +1142,7 @@
         'الهاتف': d.rawPhone, 'الحالة': newStatus, 'الاسم': d.name,
         'الوقت': d.time, row_number: d.row   // لتحديد الطلب بدقة بدل كل طلبات نفس الرقم
       });
-      if (ok) showNotification('تم تحديث حالة الطلب', d.name + ' ← ' + newStatus, false);
+      if (ok) { playUpdateSound(); showNotification('تم تحديث حالة الطلب', d.name + ' ← ' + newStatus, false); }
       else { setStatusOnRow(o, old, ORDER_STATUS_KEYS); renderOrders(); renderStats(); }
     }
 
@@ -1157,7 +1157,7 @@
       renderMenu();
 
       var ok = await sendToWebhook(API.updateMenu, { item: d.item, price: finalPrice, statuie: d.status, statue: d.status });
-      if (ok) showNotification('تم تحديث السعر', d.item + ' ← ' + finalPrice, false);
+      if (ok) { playUpdateSound(); showNotification('تم تحديث السعر', d.item + ' ← ' + finalPrice, false); }
       else { m.price = oldPrice; renderMenu(); }
     }
 
