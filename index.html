@@ -13,7 +13,6 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon-192.png" />
   <title>لوحة تحكم المطعم | lahrach</title>
-  <meta name="claude:search" content="Arabic right-to-left restaurant management dashboard for incoming orders, menu and prices, and customers. Includes a sales summary with date filters, order printing, WhatsApp messages and a password login. Warm ivory, wine and gold design." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
   <style>
@@ -378,6 +377,14 @@
       .cb-in{flex-wrap:wrap;}.cb-in>div:last-child{width:100%;}.cb-in .cb-send{flex:1;justify-content:center;}
     }
     @media (prefers-reduced-motion:reduce){.sk::after,.sdot::after,.pulse,.toast.order::before{animation:none!important;}}
+
+    /* ===== new-order attention (light, CSS only) ===== */
+    .ticket.is-new::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--gold);box-shadow:inset 0 0 18px rgba(197,155,39,.4);pointer-events:none;opacity:.2;animation:goldPulse 2.6s ease-in-out infinite;}
+    @keyframes goldPulse{0%,100%{opacity:.2;}50%{opacity:1;}}
+    .ticket.arrive{animation:arriveIn .65s cubic-bezier(.2,.9,.3,1.15) backwards;}
+    @keyframes arriveIn{from{opacity:0;transform:translateY(-34px) scale(1.04);}60%{opacity:1;}to{opacity:1;transform:none;}}
+    #badge-new-orders.hit,#mbadge-new.hit{animation:badgeHit .8s ease-in-out 2!important;}
+    @keyframes badgeHit{0%,100%{transform:scale(1);}35%{transform:scale(1.55);}65%{transform:scale(.95);}}
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row locked">
@@ -577,14 +584,15 @@
     var pendingWrites = 0, inFlight = false;
     var activeCategory = 'الكل', activeTab = 'orders', orderFilter = 'all', orderQuery = '';
     var priceDrafts = {};              // الأسعار قيد الكتابة لا تضيع عند التحديث
-    var audioCtx = null, notifTimer = null;
+    var audioCtx = null;
     var $ = function (id) { return document.getElementById(id); };
 
     // ===== إعدادات (لا علاقة لها بكائن API) =====
     var CONFIG = {
       restaurantName: 'lahrach',
-      // SHA-256 لكلمة المرور. الافتراضية: ChangeMe2027  ← غيّرها! (انظر الشرح: sha256Hex('كلمتك').then(console.log))
-      passwordHash: 'c235ad4fe87763693e55f19f92db6ec6a11acf8d6fffa0ea0a45d7e1e8ae477f',
+      // بصمة PBKDF2-SHA256 لكلمة المرور (لا تُخزَّن كلمة المرور نفسها). لتغييرها: افتح الكونسول واكتب  makeHash('كلمتك الجديدة').then(console.log)  ثم الصق الناتج هنا.
+      salt: 'lahrach-c48da86eab1a0dec', iterations: 210000,
+      passwordHash: '39c9d8fabf876887db8635de9ecc16a8d37658d51e8c17f64dbe864189d5d178',
       sessionHours: 12,
       wa: {
         'new': 'مرحباً {name}، تم استلام طلبك في {restaurant} وهو الآن قيد التحضير 🍽️',
@@ -592,7 +600,7 @@
         done: 'شكراً لك {name} على ثقتك في {restaurant}! نتمنى أن يكون الطلب قد نال إعجابك 🌟'
       }
     };
-    var dataLoaded = false, custSel0 = 0, authed = false, started = false, spRange = 'today', baseTitle = document.title;
+    var dataLoaded = false, loadFailed = false, authed = false, started = false, spRange = 'today', baseTitle = document.title;
 
     function ic(n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
     function payLabel(p) {
@@ -632,13 +640,17 @@
       });
       return out;
     }
+    function menuIdx() {
+      if (_menuIdx) return _menuIdx;
+      _menuIdx = [];
+      menu.forEach(function (m) { var d = getMenuData(m), k = normalizeKey(d.item); if (k && d.priceNum !== '') _menuIdx.push({ k: k, p: parseFloat(d.priceNum) }); });
+      return _menuIdx;
+    }
     function menuPrice(name) {
-      var k = normalizeKey(name), best = null; if (!k) return null;
-      for (var i = 0; i < menu.length; i++) {
-        var m = getMenuData(menu[i]), mk = normalizeKey(m.item);
-        if (!mk || m.priceNum === '') continue;
-        if (mk === k) return parseFloat(m.priceNum);
-        if (k.length >= 3 && mk.length >= 3 && (mk.indexOf(k) !== -1 || k.indexOf(mk) !== -1)) best = parseFloat(m.priceNum);
+      var k = normalizeKey(name), best = null, ix = menuIdx(); if (!k) return null;
+      for (var i = 0; i < ix.length; i++) {
+        if (ix[i].k === k) return ix[i].p;
+        if (k.length >= 3 && ix[i].k.length >= 3 && (ix[i].k.indexOf(k) !== -1 || k.indexOf(ix[i].k) !== -1)) best = ix[i].p;
       }
       return best;
     }
@@ -684,7 +696,13 @@
       return digits;
     }
 
+    var _od = new WeakMap(), _menuIdx = null;   // ذاكرة مؤقتة: لا نعيد تحليل نفس الطلب في كل رسم
     function getOrderData(o) {
+      var ok = o && typeof o === 'object', c = ok ? _od.get(o) : null;
+      if (c) return c;
+      c = computeOrderData(o); if (ok) _od.set(o, c); return c;
+    }
+    function computeOrderData(o) {
       var rawPhone = String(getField(o, ['الهاتف','رقم الهاتف','الرقم','رقم','phone','tel','whatsapp']) || '').trim();
       var phone = rawPhone.replace(/[^0-9]/g, '');
       var time = String(getField(o, ['الوقت','التاريخ','date','time','timestamp']) || '').trim();
@@ -735,46 +753,59 @@
     var ORDER_STATUS_KEYS = ['الحاله','حاله','status','statue','statuie'];
 
     /* ---------- الصوت والإشعارات ---------- */
+    function ensureCtx() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && AC) { try { audioCtx = new AC(); } catch (e) {} }
+      if (audioCtx && audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} }
+      return audioCtx;
+    }
     function enableAudio(silent) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!ensureCtx()) return;
       $('btn-audio').innerHTML = ic('bell') + ' الصوت مفعّل';
-      if (silent !== true) playBell();
+      if (silent !== true) { playOrderBell(); askNotifPermission(); }   // الضغط اليدوي = تجربة صوت الجرس
+    }
+    function whenRunning(fn) {
+      var c = ensureCtx(); if (!c) return;
+      if (c.state === 'running') fn(c);
+      else c.resume().then(function () { if (c.state === 'running') fn(c); }).catch(function () {});
+    }
+    function playClick() {   // نقرة ناعمة وخفيفة (تأكيد حفظ/تعديل)
+      whenRunning(function (c) {
+        var t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(800, t + 0.03);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.07);
+      });
+    }
+    function bellNote(c, freq, t, vol, dur) {   // نغمة جرس: أساسية + توافقيات غير تامة
+      [[1, 1, 1], [2.76, .38, .55], [5.4, .14, .3]].forEach(function (p) {
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = freq * p[0];
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * p[1], t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur * p[2]);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur * p[2] + 0.05);
+      });
+    }
+    function playOrderBell() {   // جرس مطعم: Ding ثم Dong
+      whenRunning(function (c) {
+        var t = c.currentTime;
+        bellNote(c, 932.33, t, 0.32, 1.1);
+        bellNote(c, 698.46, t + 0.5, 0.32, 1.6);
+      });
     }
 
-  function playBell() {
-      if (!audioCtx || audioCtx.state !== 'running') return;
-      var t = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(520, t);
-      osc.frequency.exponentialRampToValueAtTime(780, t + 0.09);
-      gain.gain.setValueAtTime(0.001, t);
-      gain.gain.exponentialRampToValueAtTime(0.16, t + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(t); osc.stop(t + 0.18);
+    function askNotifPermission() {
+      try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
     }
-
-    function playOrderBell() {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx && AC) audioCtx = new AC();
-      if (!audioCtx) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      var now = audioCtx.currentTime;
-      function chime(freq, start, dur, vol) {
-        var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(start); osc.stop(start + dur);
-      }
-      chime(1046.5, now, 1.0, 0.40);
-      chime(784.0, now + 0.28, 1.4, 0.35);
+    function showSystemNotification(title, body) {   // إشعار حقيقي من المتصفح عندما تكون الصفحة في الخلفية
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        if (!document.hidden && document.hasFocus()) return;
+        var opts = { body: body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'lh-new-order', renotify: true, requireInteraction: true, lang: 'ar', dir: 'rtl' };
+        var legacy = function () { var n = new Notification(title, opts); n.onclick = function () { window.focus(); switchTab('orders'); n.close(); }; };
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+          navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.showNotification) r.showNotification(title, opts); else legacy(); }).catch(function () { try { legacy(); } catch (e) {} });
+        } else legacy();
+      } catch (e) {}
     }
 
     function toast(o) {
@@ -789,31 +820,48 @@
     }
     function showNotification(title, body, isError) {
       toast({ title: title, body: body, kind: isError ? 'err' : 'ok', icon: isError ? 'alert-triangle' : 'check-circle', ttl: isError ? 8000 : 4500 });
-      if (!isError) playBell();
+      if (!isError) playClick();
     }
-    function playNewOrder() {   // نغمة مميزة: ثلاث نغمات صاعدة تتكرر مرتين
-      if (!audioCtx || audioCtx.state !== 'running') return;
-      var t0 = audioCtx.currentTime;
-      [[659, 0], [880, .16], [1175, .32], [659, .8], [880, .96], [1175, 1.12]].forEach(function (n) {
-        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = t0 + n[1];
-        o.type = 'triangle'; o.frequency.value = n[0];
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
-        o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.34);
-      });
+
+    /* رنين متكرر كل 10 ثوانٍ حتى يُفتح الطلب الجديد (نقرة على البطاقة أو زر «عرض») أو تتغير حالته */
+    var unseen = {}, arriveKeys = {}, ringTimer = null;
+    function markSeen(key) { if (key === undefined) unseen = {}; else delete unseen[key]; checkRing(); }
+    function pendingUnseen() {
+      var present = {};
+      orders.forEach(function (o) { var d = getOrderData(o); if (d.status.indexOf('جديد') !== -1) present[d.key] = true; });
+      Object.keys(unseen).forEach(function (k) { if (!present[k]) delete unseen[k]; });
+      return Object.keys(unseen).length > 0;
     }
+    function checkRing() {
+      if (pendingUnseen()) {
+        if (!ringTimer) ringTimer = setInterval(function () {
+          if (!pendingUnseen()) { clearInterval(ringTimer); ringTimer = null; return; }
+          playOrderBell();
+        }, 10000);
+      } else if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    }
+
     function onNewOrders(fresh) {
       var l = getOrderData(fresh[fresh.length - 1]);
+      var title = fresh.length > 1 ? 'وصلت ' + fresh.length + ' طلبات جديدة' : 'طلب جديد من: ' + l.name;
+      fresh.forEach(function (o) { var k = getOrderData(o).key; arriveKeys[k] = true; unseen[k] = true; });
+      setTimeout(function () { arriveKeys = {}; }, 2600);
       toast({
-        title: fresh.length > 1 ? 'وصلت ' + fresh.length + ' طلبات جديدة' : 'طلب جديد من: ' + l.name,
-        body: l.items || l.address, kind: 'order', icon: 'bell', action: 'عرض', ttl: 15000,
+        title: title, body: l.items || l.address, kind: 'order', icon: 'bell', action: 'عرض', ttl: 15000,
         onAction: function () {
+          markSeen();
           orderFilter = 'new';
           document.querySelectorAll('[data-filter]').forEach(function (b) { b.classList.toggle('on', b.dataset.filter === 'new'); });
           switchTab('orders'); renderOrders(); window.scrollTo(0, 0);
         }
       });
       playOrderBell();
+      ['badge-new-orders', 'mbadge-new'].forEach(function (id) {
+        var el = $(id); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+        setTimeout(function () { el.classList.remove('hit'); }, 2000);
+      });
       try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
+      showSystemNotification(title, l.items || l.address);
       if (document.hidden) document.title = '● طلب جديد | ' + CONFIG.restaurantName;
     }
 
@@ -898,8 +946,9 @@
       countTo($('mbadge-new'), n);
       countTo($('stat-total'), orders.length);
       countTo($('stat-menu'), avail);
-      countTo($('badge-customers'), getUniqueCustomers().length);
-      countTo($('mbadge-cust'), getUniqueCustomers().length);
+      var nc = getUniqueCustomers().length;
+      countTo($('badge-customers'), nc);
+      countTo($('mbadge-cust'), nc);
       renderSalesPanel();
     }
 
@@ -907,7 +956,9 @@
       var c = $('section-orders');
       if (!dataLoaded) { c.innerHTML = skel(4); return; }
       if (!orders.length) {
-        c.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl text-center text-slate-400 border border-slate-200">لا توجد طلبات حالياً</div>';
+        c.innerHTML = loadFailed
+          ? '<div class="col-span-full bg-white p-8 rounded-2xl text-center border border-slate-200"><p class="text-slate-500 mb-3">تعذر تحميل الطلبات. تحقق من الاتصال.</p><button data-action="retry" class="aq-btn">إعادة المحاولة</button></div>'
+          : '<div class="col-span-full bg-white p-8 rounded-2xl text-center text-slate-400 border border-slate-200">لا توجد طلبات حالياً</div>';
         return;
       }
       var list = orders.map(function (o, i) { var d = getOrderData(o); d.num = i + 1; return d; }).reverse().filter(function (d) { // الأحدث أولاً
@@ -933,7 +984,7 @@
       var body = items.length
         ? '<ul class="t-items">' + items.map(function (it) { return '<li><span>' + esc(it.name) + '</span><b>×' + it.qty + '</b></li>'; }).join('') + '</ul>'
         : '<div class="t-raw">' + esc(d.items || 'لم يتم تحديد الأصناف') + '</div>';
-      return '<article class="ticket' + (isNew ? ' is-new' : '') + '">'
+      return '<article class="ticket' + (isNew ? ' is-new' : '') + (arriveKeys[d.key] ? ' arrive' : '') + '" data-key="' + esc(d.key) + '">'
         + '<div class="t-head"><span class="t-no">#' + d.num + '</span><span class="t-date">' + esc(d.time) + '</span>'
         + '<span class="bdg ' + (isNew ? 'b-new' : done ? 'b-done' : 'b-contact') + '">' + esc(d.status) + '</span></div>'
         + '<div class="t-body"><h3>' + esc(d.name) + '</h3>'
@@ -1059,7 +1110,7 @@
       var btn = $('cb-send'); btn.classList.add('loading'); btn.disabled = true;
       var ok = await sendToWebhook(API.sendCampaign, { recipients: rec });
       btn.classList.remove('loading'); btn.disabled = false;
-      if (ok) { toast({ title: 'تم إرسال العرض', body: rec.length + (rec.length > 1 ? ' رسائل في الطريق' : ' رسالة في الطريق'), icon: 'check-circle', ttl: 5000 }); playBell(); selCust = {}; renderCustomers(); }
+      if (ok) { toast({ title: 'تم إرسال العرض', body: rec.length + (rec.length > 1 ? ' رسائل في الطريق' : ' رسالة في الطريق'), icon: 'check-circle', ttl: 5000 }); playClick(); selCust = {}; renderCustomers(); }
     }
     function insertAtCursor(el, txt) {
       var a = el.selectionStart || 0, b = el.selectionEnd || 0;
@@ -1082,6 +1133,7 @@
 
     var firstPaint = true, aqState = { n: 0, un: 0 };
     function actionQueue() {
+      markSeen();
       if (aqState.n > 0) {
         orderFilter = 'new';
         document.querySelectorAll('[data-filter]').forEach(function (b) { b.classList.toggle('on', b.dataset.filter === 'new'); });
@@ -1090,7 +1142,7 @@
     }
     function renderAll() {
       if (firstPaint && orders.length) { firstPaint = false; playEnter('section-orders'); }
-      renderOrders(); renderCustomers(); renderStats();
+      renderOrders(); renderCustomers(); renderStats(); checkRing();
       // لا نعيد رسم المنيو أثناء الكتابة في خانة السعر
       var ae = document.activeElement;
       if (!(ae && ae.hasAttribute && ae.hasAttribute('data-price-for'))) renderMenu();
@@ -1126,7 +1178,7 @@
         var r = await Promise.all([fetchJson(API.getOrders), fetchJson(API.getMenu)]);
         $('connection-status').textContent = 'متصل بـ Google Sheets (مباشر)';
         $('status-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot';
-        $('hdr-dot').className = 'sdot'; $('hdr-status').textContent = 'متصل';
+        $('hdr-dot').className = 'sdot'; $('hdr-status').textContent = 'متصل'; loadFailed = false;
 
         if (Array.isArray(r[0])) {
           var keys = r[0].map(function (o) { return getOrderData(o).key; });
@@ -1138,11 +1190,11 @@
           keys.forEach(function (k) { seenOrderKeys[k] = true; });
           orders = r[0];
         }
-        if (Array.isArray(r[1])) menu = r[1];
+        if (Array.isArray(r[1])) { menu = r[1]; _menuIdx = null; }
       } catch (e) {
         $('connection-status').textContent = 'تعذر الاتصال بـ n8n';
         $('status-dot').className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-        $('hdr-dot').className = 'sdot off'; $('hdr-status').textContent = 'غير متصل';
+        $('hdr-dot').className = 'sdot off'; $('hdr-status').textContent = 'غير متصل'; loadFailed = true;
         if (manual) showNotification('تعذر الاتصال', 'تأكد من روابط n8n وتفعيل CORS (*).', true);
       } finally {
         inFlight = false; dataLoaded = true;
@@ -1156,6 +1208,7 @@
       if (!o) return;
       var d = getOrderData(o), old = d.status;
       if (!setStatusOnRow(o, newStatus, ORDER_STATUS_KEYS)) o['الحالة'] = newStatus;
+      _od.delete(o);
       renderOrders(); renderStats();
 
       var ok = await sendToWebhook(API.updateOrder, {
@@ -1164,7 +1217,7 @@
         'الوقت': d.time, row_number: d.row   // لتحديد الطلب بدقة بدل كل طلبات نفس الرقم
       });
       if (ok) showNotification('تم تحديث حالة الطلب', d.name + ' ← ' + newStatus, false);
-      else { setStatusOnRow(o, old, ORDER_STATUS_KEYS); renderOrders(); renderStats(); }
+      else { setStatusOnRow(o, old, ORDER_STATUS_KEYS); _od.delete(o); renderOrders(); renderStats(); }
     }
 
     async function savePrice(item) {
@@ -1173,13 +1226,13 @@
       var d = getMenuData(m), num = parseFloat(input ? input.value : d.priceNum);
       if (!isFinite(num) || num < 0) { showNotification('سعر غير صالح', 'أدخل رقماً صحيحاً أكبر أو يساوي 0', true); return; }
       var finalPrice = num + ' درهم', oldPrice = m.price;
-      m.price = finalPrice;
+      m.price = finalPrice; _menuIdx = null;
       delete priceDrafts[item];
       renderMenu();
 
       var ok = await sendToWebhook(API.updateMenu, { item: d.item, price: finalPrice, statuie: d.status, statue: d.status });
       if (ok) showNotification('تم تحديث السعر', d.item + ' ← ' + finalPrice, false);
-      else { m.price = oldPrice; renderMenu(); }
+      else { m.price = oldPrice; _menuIdx = null; renderMenu(); }
     }
 
     async function toggleDish(item) {
@@ -1271,20 +1324,21 @@
       if (findMenu(name)) { showNotification('الطبق موجود', 'يوجد طبق بنفس الاسم، عدّل سعره من القائمة', true); return; }
       var price = pr + ' درهم', row = { item: name, categori: cat, price: price, description: desc, statuie: st, statue: st };
       var btn = $('nd-save'); btn.disabled = true;
-      menu.push(row); renderMenu(); renderStats();
+      menu.push(row); _menuIdx = null; renderMenu(); renderStats();
       var ok = await sendToWebhook(API.appendRow, { item: name, categori: cat, category: cat, price: price, description: desc, statuie: st, statue: st, action: 'add' });
       btn.disabled = false;
       if (ok) {
         showNotification('تمت إضافة الطبق', name + ' ← ' + price, false);
         ['nd-name', 'nd-cat', 'nd-price', 'nd-desc'].forEach(function (id) { $(id).value = ''; });
-      } else { menu.splice(menu.indexOf(row), 1); renderMenu(); renderStats(); }
+      } else { menu.splice(menu.indexOf(row), 1); _menuIdx = null; renderMenu(); renderStats(); }
     }
 
     /* ---------- تسجيل الدخول ---------- */
-    function sha256Hex(txt) {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (b) {
-        return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
-      });
+    function makeHash(pw) {
+      var enc = new TextEncoder();
+      return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+        return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(CONFIG.salt), iterations: CONFIG.iterations, hash: 'SHA-256' }, k, 256);
+      }).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); });
     }
     function checkSession() {
       try { var x = JSON.parse(localStorage.getItem('lh_auth') || 'null'); return !!(x && x.h === CONFIG.passwordHash && x.exp > Date.now()); } catch (e) { return false; }
@@ -1296,11 +1350,11 @@
       var err = $('login-err'), lock = +localStorage.getItem('lh_lock') || 0;
       if (Date.now() < lock) { err.textContent = 'محاولات كثيرة، انتظر ' + Math.ceil((lock - Date.now()) / 1000) + ' ثانية'; return; }
       if (!(window.crypto && crypto.subtle)) { err.textContent = 'افتح الصفحة عبر HTTPS (GitHub Pages) ليعمل تسجيل الدخول'; return; }
-      var h = await sha256Hex($('login-pass').value);
+      var h = await makeHash($('login-pass').value);
       if (h === CONFIG.passwordHash) {
         localStorage.setItem('lh_fail', 0);
         localStorage.setItem('lh_auth', JSON.stringify({ h: h, exp: Date.now() + CONFIG.sessionHours * 3600e3 }));
-        $('login-pass').value = ''; err.textContent = ''; enableAudio(true); unlock();
+        $('login-pass').value = ''; err.textContent = ''; enableAudio(true); askNotifPermission(); unlock();
       } else {
         var f = (+localStorage.getItem('lh_fail') || 0) + 1; localStorage.setItem('lh_fail', f);
         if (f >= 5) { localStorage.setItem('lh_lock', Date.now() + 60000); localStorage.setItem('lh_fail', 0); err.textContent = 'تم تعليق المحاولات لمدة دقيقة'; }
@@ -1312,6 +1366,8 @@
 
     /* ---------- الأحداث (بدون onclick داخل النصوص) ---------- */
     document.addEventListener('click', function (e) {
+      var tk = e.target.closest && e.target.closest('.ticket');
+      if (tk && tk.dataset.key && unseen[tk.dataset.key]) markSeen(tk.dataset.key);   // فتح الطلب = إيقاف الرنين له
       var t = e.target.closest('[data-action],[data-tab],[data-filter],[data-sort],[data-range],[data-inactive],[data-ins]');
       if (!t) return;
       if (t.dataset.inactive !== undefined) {
@@ -1341,6 +1397,7 @@
       if (a === 'order-status') updateOrderStatus(t.dataset.key, t.dataset.status);
       else if (a === 'category') { activeCategory = t.dataset.cat; renderMenu(); playEnter('menu-grid'); }
       else if (a === 'aq') actionQueue();
+      else if (a === 'retry') fetchLiveData(true);
       else if (a === 'copy') copyPhone(t.dataset.phone);
       else if (a === 'print') printOrder(t.dataset.key);
       else if (a === 'toggle') toggleDish(t.dataset.item);
@@ -1385,7 +1442,10 @@
     $('cm-ok').addEventListener('click', sendCampaign);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('confirm-modal').classList.add('hidden'); });
     ['sp-from', 'sp-to'].forEach(function (id) { $(id).addEventListener('change', renderSalesPanel); });
-    document.addEventListener('click', function () { enableAudio(true); }, { once: true });   // أول لمسة تفعّل الصوت
+    var unlockEvents = ['pointerdown', 'keydown', 'touchstart'];
+    function unlockAudio() { enableAudio(true); unlockEvents.forEach(function (ev) { document.removeEventListener(ev, unlockAudio, true); }); }
+    unlockEvents.forEach(function (ev) { document.addEventListener(ev, unlockAudio, true); });   // أول تفاعل يفعّل الصوت تلقائياً
+    document.addEventListener('click', function askOnce() { if (authed) { askNotifPermission(); document.removeEventListener('click', askOnce); } });
     if (checkSession()) { unlock(); toast({ title: 'مرحباً بعودتك', body: 'المس الشاشة مرة واحدة لتفعيل صوت الإشعارات', icon: 'bell', ttl: 5000 }); }
     else $('login-pass').focus();
   </script>
