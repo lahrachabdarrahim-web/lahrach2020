@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#4A0E17" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="lahrach" />
+<!-- الأيقونات: استبدل الملفات الثلاثة بشعار المطعم الرسمي -->
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon-192.png" />
   <title>لوحة تحكم المطعم | lahrach</title>
   <meta name="claude:search" content="Arabic right-to-left restaurant management dashboard for incoming orders, menu and prices, and customers. Includes a sales summary with date filters, order printing, WhatsApp messages and a password login. Warm ivory, wine and gold design." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -553,12 +562,12 @@
   <script>
     // ===== معلومات init (كما هي) =====
     var API = {
-      getOrders:   'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-orders1',
-      getMenu:     'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-menu1',
-      updateOrder: 'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-update-order1',
-      updateMenu:  'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-update-menu1',
+      getOrders:   'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-orders',
+      getMenu:     'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-menu',
+      updateOrder: 'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-update-order',
+      updateMenu:  'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-update-menu',
       appendRow:   'https://lahrachn8n.lahrachn8n.cfd/webhook/44fb17a8-8a33-415f-8307-944d67eb83b1',
-      sendCampaign: 'https://lahrachn8n.lahrachn8n.cfd/webhook/645e136e-1ef9-43e8-9a03-d3747f39cac7'
+      sendCampaign: 'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-send-campaign1'
     };
     // =================================
 
@@ -1359,5 +1368,29 @@
     if (checkSession()) { unlock(); toast({ title: 'مرحباً بعودتك', body: 'المس الشاشة مرة واحدة لتفعيل صوت الإشعارات', icon: 'bell', ttl: 5000 }); }
     else $('login-pass').focus();
   </script>
+<!-- PWA -->
+<style>
+#install-btn{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:46;padding:9px 16px;border-radius:999px;border:1px solid #C59B27;background:#4A0E17;color:#DDBE6A;font:700 13px Cairo,sans-serif;box-shadow:0 6px 18px rgba(43,7,14,.35);cursor:pointer;}
+#install-btn[hidden]{display:none;}
+body.locked #install-btn{z-index:101;}
+@media (max-width:767px){body:not(.locked) #install-btn{bottom:calc(84px + env(safe-area-inset-bottom,0px));}}
+</style>
+<button id="install-btn" type="button" hidden>تثبيت التطبيق</button>
+<script>
+(function () {
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(console.warn); });
+  var btn = document.getElementById('install-btn'), prompt_ = null;
+  var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (installed) return;
+  if (ios) btn.hidden = false;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt_ = e; btn.hidden = false; });
+  window.addEventListener('appinstalled', function () { btn.hidden = true; });
+  btn.addEventListener('click', function () {
+    if (prompt_) { prompt_.prompt(); prompt_ = null; btn.hidden = true; }
+    else alert('للتثبيت على iPhone: افتح الصفحة في Safari، اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».');
+  });
+})();
+</script>
 </body>
 </html>
