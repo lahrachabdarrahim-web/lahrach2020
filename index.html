@@ -385,10 +385,28 @@
     @keyframes arriveIn{from{opacity:0;transform:translateY(-34px) scale(1.04);}60%{opacity:1;}to{opacity:1;transform:none;}}
     #badge-new-orders.hit,#mbadge-new.hit{animation:badgeHit .8s ease-in-out 2!important;}
     @keyframes badgeHit{0%,100%{transform:scale(1);}35%{transform:scale(1.55);}65%{transform:scale(.95);}}
+
+    /* ===== problems + clients ===== */
+    #badge-problems,#mbadge-prob{background:#D92D20!important;color:#fff!important;}
+    #badge-problems.zero,#mbadge-prob.zero{background:#cfc3ad!important;color:#fff!important;}
+    .b-pend{background:#FBE4E1;color:#B42318;}
+    .pcard{border-inline-start:5px solid #D92D20;}
+    .pcard.s-contacted{border-inline-start-color:var(--gold);}
+    .pcard.s-resolved{border-inline-start-color:#1E5631;opacity:.92;}
+    .pcard.is-pending::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid #D92D20;box-shadow:inset 0 0 16px rgba(217,45,32,.25);pointer-events:none;opacity:.15;animation:goldPulse 2.2s ease-in-out infinite;}
+    .pbox{background:#FFF6F4;border:1px dashed #F0B3AB;border-radius:12px;padding:10px 12px;font-size:.9rem;font-weight:600;white-space:pre-line;color:#5a2a25;}
+    .toast.warn{border-color:#E8590C;border-right:5px solid #E8590C;background:#3a0d0a;}
+    .toast.warn .t-ico .ic{color:#FFB38A;}
+    @media (max-width:767px){
+      .mtabs{grid-template-columns:repeat(5,1fr);gap:3px;}
+      .mtab .ml{font-size:.64rem;}.mtab .mi .ic{width:1.25rem;height:1.25rem;}
+      #problem-tools>div:first-child{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:2px;}
+      #client-tools{flex-direction:column;align-items:stretch;}
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row locked">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></symbol><symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol></defs></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></symbol><symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol><symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol><symbol id="i-contact" viewBox="0 0 24 24"><path d="M16 2v2"/><path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M8 2v2"/><circle cx="12" cy="11" r="3"/><rect x="3" y="4" width="18" height="18" rx="2"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol></defs></svg>
   <div id="login" class="fixed inset-0 z-[100] flex items-center justify-center p-5" style="background:#2B070E">
     <div class="login-card">
       <div class="brand-name" style="font-size:2.6rem!important;text-align:center;line-height:1.2">lahrach</div>
@@ -440,6 +458,13 @@
           <span class="nl"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> الزبائن</span>
           <span id="badge-customers" class="bg-slate-700 text-slate-200 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
         </button>
+        <button data-tab="problems" id="nav-problems" class="nav-idle w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm transition">
+          <span class="nl"><svg class="ic" aria-hidden="true"><use href="#i-alert-circle"/></svg> العملاء والمشاكل</span>
+          <span id="badge-problems" class="text-xs px-2 py-0.5 rounded-full font-extrabold zero">0</span>
+        </button>
+        <button data-tab="clients" id="nav-clients" class="nav-idle w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm transition">
+          <span class="nl"><svg class="ic" aria-hidden="true"><use href="#i-contact"/></svg> العملاء فقط</span>
+        </button>
       </nav>
     </div>
     <div class="p-4 border-t border-slate-800 text-xs space-y-2">
@@ -464,6 +489,8 @@
         <button data-tab="orders" id="mt-orders" class="mtab on"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="ml">الطلبات</span><b id="mbadge-new">0</b></button>
         <button data-tab="menu" id="mt-menu" class="mtab"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="ml">المنيو</span></button>
         <button data-tab="customers" id="mt-customers" class="mtab"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><span class="ml">الزبائن</span><b id="mbadge-cust">0</b></button>
+        <button data-tab="problems" id="mt-problems" class="mtab"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-alert-circle"/></svg></span><span class="ml">المشاكل</span><b id="mbadge-prob" class="zero">0</b></button>
+        <button data-tab="clients" id="mt-clients" class="mtab"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#i-contact"/></svg></span><span class="ml">العملاء</span></button>
       </nav>
     </header>
 
@@ -563,6 +590,23 @@
         </div>
       </div>
       <section id="section-customers" class="hidden grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+
+      <div id="problem-tools" class="hidden flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="pill on" data-pfilter="pending">قيد الانتظار</button>
+          <button class="pill" data-pfilter="contacted">تم الاتصال</button>
+          <button class="pill" data-pfilter="resolved">تم الحل</button>
+          <button class="pill" data-pfilter="all">الكل</button>
+        </div>
+        <span class="text-xs font-bold" style="color:#8a7d6b">يُفحص تلقائياً كل 15 ثانية</span>
+      </div>
+      <section id="section-problems" class="hidden grid-cols-1 lg:grid-cols-2 gap-4"></section>
+
+      <div id="client-tools" class="hidden flex flex-wrap items-center justify-between gap-3">
+        <span id="client-count" class="text-xs font-bold" style="color:#8a7d6b"></span>
+        <input id="client-search" type="search" placeholder="ابحث بالاسم أو رقم الهاتف" aria-label="بحث في العملاء" class="order-search-like" />
+      </div>
+      <section id="section-clients" class="hidden grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
     </div>
   </main>
 
@@ -574,11 +618,13 @@
       updateOrder: 'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-update-order1',
       updateMenu:  'https://lahrachn8n.lahrachn8n.cfd/webhook/fquick-update-menu1',
       appendRow:   'https://lahrachn8n.lahrachn8n.cfd/webhook/44fb17a8-8a33-415f-8307-944d67eb83b1',
-      sendCampaign: 'https://lahrachn8n.lahrachn8n.cfd/webhook/645e136e-1ef9-43e8-9a03-d3747f39cac7'
+      sendCampaign: 'https://lahrachn8n.lahrachn8n.cfd/webhook/645e136e-1ef9-43e8-9a03-d3747f39cac7',
+      getProblems: 'https://lahrachn8n.lahrachn8n.cfd/webhook/get-problems',
+      updateProblem: 'https://lahrachn8n.lahrachn8n.cfd/webhook/update-problem'
     };
     // =================================
 
-    var POLL_MS = 20000, FETCH_TIMEOUT_MS = 15000;
+    var POLL_MS = 20000, POLL_PROB_MS = 15000, FETCH_TIMEOUT_MS = 15000;
     var orders = [], menu = [];
     var seenOrderKeys = null;          // null = لم يتم التحميل الأول بعد
     var pendingWrites = 0, inFlight = false;
@@ -597,6 +643,7 @@
       wa: {
         'new': 'مرحباً {name}، تم استلام طلبك في {restaurant} وهو الآن قيد التحضير 🍽️',
         contacted: 'مرحباً {name}، طلبك جاهز وفي الطريق إليك 🛵',
+        problem: 'مرحباً {name}، معك فريق {restaurant}. نتواصل معك بخصوص ما ذكرته ونود مساعدتك.',
         done: 'شكراً لك {name} على ثقتك في {restaurant}! نتمنى أن يكون الطلب قد نال إعجابك 🌟'
       }
     };
@@ -714,6 +761,7 @@
         time: time,
         payment: String(getField(o, ['طريقة الدفع','الدفع','payment']) || 'cash').trim(),
         status: String(getField(o, ['الحالة','حالة','status','statue','statuie']) || 'جديد').trim(),
+        platform: String(getField(o, ['المنصة','platform','المصدر','source']) || '').trim(),
         row: o && o.row_number !== undefined ? o.row_number : ''
       };
       var tr = arDigits(getField(o, ['المبلغ','المبلغ الإجمالي','الإجمالي','المجموع','total','amount','price','الثمن'])).replace(/[^0-9.]/g, '');
@@ -796,11 +844,11 @@
     function askNotifPermission() {
       try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
     }
-    function showSystemNotification(title, body) {   // إشعار حقيقي من المتصفح عندما تكون الصفحة في الخلفية
+    function showSystemNotification(title, body, tag) {   // إشعار حقيقي من المتصفح عندما تكون الصفحة في الخلفية
       try {
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
         if (!document.hidden && document.hasFocus()) return;
-        var opts = { body: body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'lh-new-order', renotify: true, requireInteraction: true, lang: 'ar', dir: 'rtl' };
+        var opts = { body: body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: tag || 'lh-new-order', renotify: true, requireInteraction: true, lang: 'ar', dir: 'rtl' };
         var legacy = function () { var n = new Notification(title, opts); n.onclick = function () { window.focus(); switchTab('orders'); n.close(); }; };
         if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
           navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.showNotification) r.showNotification(title, opts); else legacy(); }).catch(function () { try { legacy(); } catch (e) {} });
@@ -887,12 +935,12 @@
     /* ---------- التنقل ---------- */
     function switchTab(tab) {
       activeTab = tab;
-      var titles = { orders: 'الطلبات الواردة', menu: 'المنيو والأسعار', customers: 'قائمة الزبائن' };
+      var titles = { orders: 'الطلبات الواردة', menu: 'المنيو والأسعار', customers: 'قائمة الزبائن', problems: 'العملاء والمشاكل', clients: 'العملاء فقط' };
       $('page-title').textContent = titles[tab];
-      ['orders','menu','customers'].forEach(function (t) {
+      ['orders','menu','customers','problems','clients'].forEach(function (t) {
         var sec = $('section-' + t);
         sec.classList.toggle('hidden', t !== tab);
-        if (t === 'customers') sec.classList.toggle('grid', t === tab);
+        if (t === 'customers' || t === 'problems' || t === 'clients') sec.classList.toggle('grid', t === tab);
         $('nav-' + t).classList.toggle('nav-active', t === tab);
         $('nav-' + t).classList.toggle('nav-idle', t !== tab);
         $('mt-' + t).classList.toggle('on', t === tab);
@@ -900,8 +948,10 @@
       $('order-tools').classList.toggle('hidden', tab !== 'orders');
       $('customer-tools').classList.toggle('hidden', tab !== 'customers');
       $('campaign-box').classList.toggle('hidden', tab !== 'customers');
+      $('problem-tools').classList.toggle('hidden', tab !== 'problems');
+      $('client-tools').classList.toggle('hidden', tab !== 'clients');
       updateCampaignBar();
-      playTab(tab === 'menu' ? ['section-menu'] : tab === 'orders' ? ['order-tools', 'section-orders'] : ['customer-tools', 'campaign-box', 'section-customers']);
+      playTab({ menu: ['section-menu'], orders: ['order-tools', 'section-orders'], customers: ['customer-tools', 'campaign-box', 'section-customers'], problems: ['problem-tools', 'section-problems'], clients: ['client-tools', 'section-clients'] }[tab]);
     }
 
     /* ---------- العرض ---------- */
@@ -915,7 +965,7 @@
         if (!c) { c = map[key] = { name: d.name, rawPhone: d.rawPhone, phone: d.phone, wa: d.wa, count: 0, key: key }; list.push(c); }
         c.count++;
         c.idx = i;                                   // آخر ظهور = الأحدث
-        c.lastTime = d.time; c.lastTs = parseDate(d.time); c.lastItems = d.items; c.address = d.address;
+        c.platform = d.platform || c.platform || ''; c.lastTime = d.time; c.lastTs = parseDate(d.time); c.lastItems = d.items; c.address = d.address;
         if (d.name !== 'زبون غير مسمى') c.name = d.name;
       }
       return list;
@@ -1142,7 +1192,7 @@
     }
     function renderAll() {
       if (firstPaint && orders.length) { firstPaint = false; playEnter('section-orders'); }
-      renderOrders(); renderCustomers(); renderStats(); checkRing();
+      renderOrders(); renderCustomers(); renderClients(); renderStats(); checkRing();
       // لا نعيد رسم المنيو أثناء الكتابة في خانة السعر
       var ae = document.activeElement;
       if (!(ae && ae.hasAttribute && ae.hasAttribute('data-price-for'))) renderMenu();
@@ -1344,7 +1394,7 @@
       try { var x = JSON.parse(localStorage.getItem('lh_auth') || 'null'); return !!(x && x.h === CONFIG.passwordHash && x.exp > Date.now()); } catch (e) { return false; }
     }
     function unlock() {
-      authed = true; document.body.classList.remove('locked'); $('login').classList.add('hidden'); renderOrders(); renderMenu(); renderCustomers(); startApp();
+      authed = true; document.body.classList.remove('locked'); $('login').classList.add('hidden'); renderOrders(); renderMenu(); renderCustomers(); renderProblems(); renderClients(); startApp();
     }
     async function tryLogin() {
       var err = $('login-err'), lock = +localStorage.getItem('lh_lock') || 0;
@@ -1364,16 +1414,152 @@
     }
     function logout() { localStorage.removeItem('lh_auth'); location.reload(); }
 
-    /* ---------- الأحداث (بدون onclick داخل النصوص) ---------- */
+/* ---------- العملاء والمشاكل (تحتاج تدخل بشري) ---------- */
+    var problems = [], problemsLoaded = false, problemsFailed = false, seenProblemIds = null, probFilter = 'pending', probInFlight = false, clientQuery = '';
+    var PROBLEM_LABEL = { pending: 'قيد الانتظار', contacted: 'تم الاتصال', resolved: 'تم الحل' };
+    function getProblemData(p) {
+      var st = String(getField(p, ['status', 'الحالة']) || 'pending').trim(), low = st.toLowerCase();
+      var phone = String(getField(p, ['phone', 'الهاتف', 'tel', 'whatsapp']) || '').trim(), digits = phone.replace(/\D/g, '');
+      var d = {
+        id: String(getField(p, ['id', 'ID', 'معرف'])),
+        name: String(getField(p, ['name', 'الاسم', 'customer']) || 'عميل غير مسمى').trim(),
+        phone: phone, wa: toWaNumber(digits),
+        address: String(getField(p, ['address', 'العنوان', 'السكن']) || '').trim(),
+        platform: String(getField(p, ['platform', 'المنصة']) || '').trim(),
+        problem: String(getField(p, ['problem', 'المشكل', 'المشكلة', 'issue', 'reason']) || '').trim(),
+        created: String(getField(p, ['created_at', 'createdAt', 'date', 'التاريخ']) || '').trim(),
+        statusRaw: st,
+        kind: /resolv|solved|done|تم الحل|محلول/.test(low) ? 'resolved' : /contact|تم الاتصال/.test(low) ? 'contacted' : 'pending'
+      };
+      if (d.id === '') d.id = digits + '|' + d.created;
+      return d;
+    }
+    function findProblem(id) { for (var i = 0; i < problems.length; i++) if (getProblemData(problems[i]).id === id) return problems[i]; return null; }
+    function setProblemStatus(p, status) {
+      var keys = Object.keys(p), hit = false;
+      keys.forEach(function (k) { if (['status', 'الحاله'].indexOf(normalizeKey(k)) !== -1) { p[k] = status; hit = true; } });
+      if (!hit) p.status = status;
+    }
+    function playAlertSiren() {   // تحذير مختلف تماماً عن جرس الطلبات: نبضات حادة متناوبة
+      whenRunning(function (c) {
+        var t0 = c.currentTime;
+        for (var i = 0; i < 4; i++) {
+          var o = c.createOscillator(), g = c.createGain(), t = t0 + i * 0.32;
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(i % 2 ? 660 : 880, t);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.02); g.gain.setValueAtTime(0.15, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+          o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.32);
+        }
+      });
+    }
+    function onNewProblems(fresh) {
+      var d = getProblemData(fresh[fresh.length - 1]);
+      var title = fresh.length > 1 ? fresh.length + ' عملاء جدد يحتاجون تدخلاً بشرياً' : 'عميل يحتاج تدخلك: ' + d.name;
+      toast({
+        title: title, body: d.problem || d.phone, kind: 'warn', icon: 'alert-triangle', action: 'عرض', ttl: 20000,
+        onAction: function () {
+          probFilter = 'pending';
+          document.querySelectorAll('[data-pfilter]').forEach(function (b) { b.classList.toggle('on', b.dataset.pfilter === 'pending'); });
+          switchTab('problems'); window.scrollTo(0, 0);
+        }
+      });
+      playAlertSiren();
+      try { if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 500]); } catch (e) {}
+      showSystemNotification(title, d.problem || d.phone, 'lh-problem');
+      if (document.hidden) document.title = '⚠ عميل يحتاج تدخل | ' + CONFIG.restaurantName;
+    }
+    async function fetchProblems(manual) {
+      if (!authed || probInFlight || (pendingWrites > 0 && !manual)) return;
+      probInFlight = true;
+      try {
+        var r = await fetchJson(API.getProblems);
+        var arr = Array.isArray(r) ? r : ((r && (r.data || r.items || r.problems)) || []);
+        if (!Array.isArray(arr)) arr = [];
+        var ds = arr.map(getProblemData);
+        if (seenProblemIds) {
+          var fresh = arr.filter(function (p, i) { return ds[i].kind === 'pending' && !seenProblemIds[ds[i].id]; });
+          if (fresh.length) onNewProblems(fresh);
+        }
+        seenProblemIds = {}; ds.forEach(function (d) { seenProblemIds[d.id] = true; });
+        problems = arr; problemsFailed = false;
+      } catch (e) {
+        problemsFailed = true;
+        if (manual) showNotification('تعذر تحميل المشاكل', 'تحقق من رابط get-problems في n8n', true);
+      } finally { probInFlight = false; problemsLoaded = true; }
+      renderProblems();
+    }
+    function problemHtml(d) {
+      var cls = d.kind === 'pending' ? 'b-pend' : d.kind === 'contacted' ? 'b-contact' : 'b-done';
+      var wa = d.wa ? 'https://wa.me/' + d.wa + '?text=' + encodeURIComponent(CONFIG.wa.problem.replace('{name}', d.name).replace('{restaurant}', CONFIG.restaurantName)) : '';
+      return '<article class="ticket pcard s-' + d.kind + (d.kind === 'pending' ? ' is-pending' : '') + '" data-pid="' + esc(d.id) + '">'
+        + '<div class="t-head"><span class="t-no" style="font-size:1.1rem">' + ic('alert-circle') + '</span><span class="t-date">' + esc(d.created || '—') + '</span><span class="bdg ' + cls + '">' + PROBLEM_LABEL[d.kind] + '</span></div>'
+        + '<div class="t-body"><h3>' + esc(d.name) + '</h3>'
+        + '<div class="t-meta"><span dir="ltr">' + ic('phone') + esc(d.phone || 'لا يوجد رقم') + '</span><span>' + ic('map-pin') + esc(d.address || 'غير محدد') + '</span>' + (d.platform ? '<span>' + ic('message-circle') + esc(d.platform) + '</span>' : '') + '</div>'
+        + '<div class="pbox">' + esc(d.problem || 'لم يُذكر المشكل') + '</div></div>'
+        + '<div class="ocard-actions">'
+        + (wa ? '<a href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer" class="wa-btn text-center py-2.5 px-3 text-xs">' + ic('message-circle') + ' واتساب</a>' : '')
+        + (d.wa ? '<a href="tel:+' + esc(d.wa) + '" class="bg-slate-100 text-center py-2.5 px-3 rounded-xl text-xs font-bold">' + ic('phone') + ' اتصال</a>' : '')
+        + (d.kind === 'pending' ? '<button data-action="problem-status" data-id="' + esc(d.id) + '" data-status="contacted" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2.5 px-3 rounded-xl text-xs font-bold transition">' + ic('phone') + ' تم الاتصال</button>' : '')
+        + (d.kind !== 'resolved' ? '<button data-action="problem-status" data-id="' + esc(d.id) + '" data-status="resolved" class="bg-orange-500 hover:bg-orange-600 text-white py-2.5 px-3 rounded-xl text-xs font-bold transition">' + ic('check') + ' تم الحل</button>' : '')
+        + '</div></article>';
+    }
+    function renderProblems() {
+      var c = $('section-problems'), all = problems.map(getProblemData);
+      var pend = all.filter(function (d) { return d.kind === 'pending'; }).length;
+      ['badge-problems', 'mbadge-prob'].forEach(function (id) { var el = $(id); countTo(el, pend); el.classList.toggle('zero', pend === 0); el.classList.toggle('pulse', pend > 0); });
+      if (!problemsLoaded) { c.innerHTML = skel(4); return; }
+      if (problemsFailed && !problems.length) { c.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl text-center border border-slate-200"><p class="text-slate-500 mb-3">تعذر تحميل قائمة المشاكل. تحقق من الاتصال.</p><button data-action="retry-problems" class="aq-btn">إعادة المحاولة</button></div>'; return; }
+      var list = all.filter(function (d) { return probFilter === 'all' || d.kind === probFilter; }).sort(function (a, b) {
+        var o = { pending: 0, contacted: 1, resolved: 2 }; if (o[a.kind] !== o[b.kind]) return o[a.kind] - o[b.kind];
+        return (parseDate(b.created) || 0) - (parseDate(a.created) || 0);
+      });
+      c.innerHTML = list.length ? list.map(problemHtml).join('') : '<div class="col-span-full bg-white p-8 rounded-2xl text-center text-slate-400 border border-slate-200">' + (probFilter === 'pending' ? 'لا توجد حالات تنتظر تدخلك' : 'لا توجد حالات') + '</div>';
+    }
+    async function updateProblem(id, status) {
+      var p = findProblem(id); if (!p) return;
+      var d = getProblemData(p), old = d.statusRaw;
+      setProblemStatus(p, status); renderProblems();
+      var rawId = getField(p, ['id', 'ID', 'معرف']);   // نُرسل المعرّف بنوعه الأصلي (رقم أو نص)
+      var ok = await sendToWebhook(API.updateProblem, { id: rawId !== '' ? rawId : id, status: status });
+      if (ok) showNotification('تم تحديث الحالة', d.name + ' ← ' + (status === 'resolved' ? 'تم الحل' : 'تم الاتصال'), false);
+      else { setProblemStatus(p, old); renderProblems(); }
+    }
+
+    /* ---------- العملاء فقط (قائمة موحّدة بلا تكرار الهاتف) ---------- */
+    function renderClients() {
+      var c = $('section-clients');
+      if (!dataLoaded) { c.innerHTML = skel(6); return; }
+      var all = getUniqueCustomers(), q = clientQuery, qd = q.replace(/\D/g, '');
+      var list = all.filter(function (u) { return !q || u.name.toLowerCase().indexOf(q) !== -1 || (qd && u.phone.indexOf(qd) !== -1); }).sort(function (a, b) { return b.idx - a.idx; });
+      $('client-count').textContent = list.length + ' عميل' + (list.length !== all.length ? ' من ' + all.length : '');
+      if (!list.length) { c.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl text-center text-slate-400 border border-slate-200">' + (all.length ? 'لا يوجد عميل مطابق' : 'لا يوجد عملاء بعد') + '</div>'; return; }
+      c.innerHTML = list.map(function (u) {
+        var ini = Array.from(u.name)[0] || '؟', col = AV[(u.phone || u.name).length % AV.length];
+        return '<div class="bg-white p-4 flex flex-col gap-3"><div class="flex items-center gap-3"><div class="avatar" style="background:' + col + '">' + esc(ini) + '</div>'
+          + '<div class="min-w-0 flex-1"><h3 class="font-bold truncate">' + esc(u.name) + '</h3><p class="text-[11px]" style="color:#8a7d6b">' + (u.platform ? esc(u.platform) + ' · ' : '') + 'آخر طلب: ' + esc(u.lastTime || '—') + '</p></div>'
+          + '<span class="cbadge">' + u.count + ' طلب</span></div>'
+          + '<div class="cinfo"><div class="crow"><span class="cico">' + ic('phone') + '</span><span dir="ltr" class="cphone">' + esc(u.rawPhone || 'لا يوجد رقم') + '</span>'
+          + (u.phone ? '<button class="cmini" data-action="copy" data-phone="' + esc(u.rawPhone) + '" title="نسخ الرقم" aria-label="نسخ الرقم">' + ic('copy') + '</button>' : '') + '</div>'
+          + '<div class="crow"><span class="cico">' + ic('map-pin') + '</span><span class="truncate">' + esc(u.address) + '</span></div></div>'
+          + (u.wa ? '<a href="https://wa.me/' + esc(u.wa) + '" target="_blank" rel="noopener noreferrer" class="wa-btn text-center py-2 text-xs">' + ic('message-circle') + ' واتساب</a>' : '')
+          + '</div>';
+      }).join('');
+    }
+
+        /* ---------- الأحداث (بدون onclick داخل النصوص) ---------- */
     document.addEventListener('click', function (e) {
       var tk = e.target.closest && e.target.closest('.ticket');
       if (tk && tk.dataset.key && unseen[tk.dataset.key]) markSeen(tk.dataset.key);   // فتح الطلب = إيقاف الرنين له
-      var t = e.target.closest('[data-action],[data-tab],[data-filter],[data-sort],[data-range],[data-inactive],[data-ins]');
+      var t = e.target.closest('[data-action],[data-tab],[data-filter],[data-sort],[data-range],[data-inactive],[data-ins],[data-pfilter]');
       if (!t) return;
       if (t.dataset.inactive !== undefined) {
         custInactive = +t.dataset.inactive;
         document.querySelectorAll('[data-inactive]').forEach(function (b) { b.classList.toggle('on', b === t); });
         renderCustomers(); playTab(['section-customers']); return;
+      }
+      if (t.dataset.pfilter) {
+        probFilter = t.dataset.pfilter;
+        document.querySelectorAll('[data-pfilter]').forEach(function (b) { b.classList.toggle('on', b === t); });
+        renderProblems(); playEnter('section-problems'); return;
       }
       if (t.dataset.ins) { insertAtCursor($('camp-msg'), t.dataset.ins); return; }
       if (t.dataset.range) {
@@ -1398,6 +1584,8 @@
       else if (a === 'category') { activeCategory = t.dataset.cat; renderMenu(); playEnter('menu-grid'); }
       else if (a === 'aq') actionQueue();
       else if (a === 'retry') fetchLiveData(true);
+      else if (a === 'retry-problems') fetchProblems(true);
+      else if (a === 'problem-status') updateProblem(t.dataset.id, t.dataset.status);
       else if (a === 'copy') copyPhone(t.dataset.phone);
       else if (a === 'print') printOrder(t.dataset.key);
       else if (a === 'toggle') toggleDish(t.dataset.item);
@@ -1414,11 +1602,12 @@
     $('customer-search').addEventListener('input', function (e) { custQuery = e.target.value.trim().toLowerCase(); renderCustomers(); });
     $('order-search').addEventListener('input', function (e) { orderQuery = e.target.value.trim().toLowerCase(); renderOrders(); });
     $('btn-refresh').addEventListener('click', function () { fetchLiveData(true); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) { document.title = baseTitle; fetchLiveData(false); } });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { document.title = baseTitle; fetchLiveData(false); fetchProblems(false); } });
     function startApp() {
       if (started) return; started = true;
-      fetchLiveData(false);
+      fetchLiveData(false); fetchProblems(false);
       setInterval(function () { fetchLiveData(false); }, POLL_MS);
+      setInterval(function () { fetchProblems(false); }, POLL_PROB_MS);   // المشاكل: كل 15 ثانية
     }
     $('login-btn').addEventListener('click', tryLogin);
     $('login-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
@@ -1426,6 +1615,7 @@
     $('btn-logout-m').addEventListener('click', logout);
     $('btn-audio-m').addEventListener('click', enableAudio);
     $('nd-save').addEventListener('click', addDish);
+    $('client-search').addEventListener('input', function (e) { clientQuery = e.target.value.trim().toLowerCase(); renderClients(); });
     document.addEventListener('change', function (e) {
       var k = e.target.getAttribute && e.target.getAttribute('data-sel');
       if (k === null || k === undefined) return;
